@@ -2,87 +2,87 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-public class InvoiceManager implements Manage<Invoice> {
+public class OrderManager implements Manage<Order> {
     private final Scanner sc = new Scanner(System.in);
-    private final List<Invoice> invoices = new ArrayList<>();
+    private final List<Order> orders = new ArrayList<>();
 
     @Override
-    public void add(Invoice item) {
-        item.inputData(sc, invoices);
-        invoices.add(item);
-        System.out.println("Thêm hóa đơn thành công!");
+    public void add(Order item) {
+        item.inputData(sc, orders);
+        orders.add(item);
+        System.out.println("Thêm đơn hàng thành công!");
     }
 
     @Override
-    public void update(int index, Invoice item) {
-        if (invoices.isEmpty()) {
+    public void update(int index, Order item) {
+        if (orders.isEmpty()) {
             System.out.println("Danh sách trống!");
         } else {
-            Invoice invoice = findInvoiceByCode();
-            if (invoice != null) {
-                invoice.inputData(sc);
-                System.out.println("Cập nhật hóa đơn thành công!");
+            Order order = findOrderById();
+            if (order != null) {
+                order.inputData(sc);
+                System.out.println("Cập nhật đơn hàng thành công!");
             }
         }
     }
 
     @Override
     public void delete(int index) {
-        if (invoices.isEmpty()) {
+        if (orders.isEmpty()) {
             System.out.println("Danh sách trống!");
         } else {
-            Invoice invoice = findInvoiceByCode();
-            if (invoice != null) {
-                invoices.remove(invoice);
-                System.out.println("Xóa hóa đơn thành công!");
+            Order order = findOrderById();
+            if (order != null) {
+                orders.remove(order);
+                System.out.println("Xóa đơn hàng thành công!");
             }
         }
     }
 
     @Override
     public void display() {
-        if (invoices.isEmpty()) {
-            System.out.println("Danh sách hóa đơn trống!");
+        if (orders.isEmpty()) {
+            System.out.println("Danh sách đơn hàng trống!");
             return;
         }
-        System.out.println("========== DANH SÁCH HÓA ĐƠN ==========");
-        for (Invoice invoice : invoices) {
-            invoice.displayData();
+        System.out.println("========== DANH SÁCH ĐƠN HÀNG ==========");
+        for (Order order : orders) {
+            order.displayData();
         }
     }
 
-    private Invoice findInvoiceByCode() {
+    private Order findOrderById() {
         boolean isValid;
         do {
             isValid = true;
-            System.out.print("Nhập mã hóa đơn: ");
-            String invoiceCode = sc.nextLine();
-            if (invoiceCode.trim().isEmpty()) {
+            System.out.print("Nhập mã đơn hàng: ");
+            String orderId = sc.nextLine();
+            if (orderId.trim().isEmpty()) {
                 System.out.println("Vui lòng không để trống! Nhập lại.");
                 isValid = false;
                 continue;
             }
-            for (Invoice inv : invoices) {
-                if (inv.getCode().equals(invoiceCode)) {
-                    return inv;
+            for (Order order : orders) {
+                if (order.getOrderId().equals(orderId)) {
+                    return order;
                 }
             }
-            System.out.println("Mã hóa đơn không tồn tại! Nhập lại.");
+            System.out.println("Mã đơn hàng không tồn tại! Nhập lại.");
             isValid = false;
         } while (!isValid);
         return null;
     }
 
     public static void main(String[] args) {
-        InvoiceManager manager = new InvoiceManager();
+        OrderManager manager = new OrderManager();
         boolean running = true;
 
         do {
-            System.out.println("************** MENU QUẢN LÝ HÓA ĐƠN **************");
-            System.out.println("1. Thêm hóa đơn");
-            System.out.println("2. Sửa hóa đơn");
-            System.out.println("3. Xóa hóa đơn");
-            System.out.println("4. Hiển thị danh sách hóa đơn");
+            System.out.println("************** MENU QUẢN LÝ ĐƠN HÀNG **************");
+            System.out.println("1. Thêm đơn hàng");
+            System.out.println("2. Sửa đơn hàng");
+            System.out.println("3. Xóa đơn hàng");
+            System.out.println("4. Hiển thị danh sách đơn hàng");
             System.out.println("5. Thoát");
             System.out.print("Lựa chọn của bạn: ");
 
@@ -90,7 +90,7 @@ public class InvoiceManager implements Manage<Invoice> {
                 int choice = Integer.parseInt(manager.sc.nextLine());
                 switch (choice) {
                     case 1:
-                        manager.add(new Invoice());
+                        manager.add(new Order());
                         break;
                     case 2:
                         manager.update(0, null);
