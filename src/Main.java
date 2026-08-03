@@ -1,40 +1,38 @@
-import java.util.ArrayList;
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
-        ArrayList<Integer> validNumbers = new ArrayList<>();
 
-        int validCount = 0;
-        int invalidCount = 0;
+        double balance = 1000000;
+        double minBalance = 50000;
 
-        System.out.println("Nhập các chuỗi (gõ exit để kết thúc):");
+        try {
+            System.out.print("Nhập số tiền cần rút: ");
+            double withdraw = sc.nextDouble();
 
-        while (true) {
-            System.out.print("Nhập chuỗi: ");
-            String input = sc.nextLine();
-
-            if (input.equalsIgnoreCase("exit")) {
-                break;
+            if (withdraw > balance) {
+                throw new IllegalArgumentException("Số tiền rút vượt quá số dư!");
             }
 
-            try {
-                int number = Integer.parseInt(input);
-                validNumbers.add(number);
-                validCount++;
-            } catch (NumberFormatException e) {
-                invalidCount++;
-                System.out.println("Chuỗi \"" + input + "\" không phải số nguyên hợp lệ.");
+            if (balance - withdraw < minBalance) {
+                throw new IllegalArgumentException("Tài khoản phải duy trì số dư tối thiểu 50.000 đồng!");
             }
+
+            balance -= withdraw;
+
+            System.out.println("Rút tiền thành công!");
+            System.out.println("Số tiền đã rút: " + withdraw + " đồng");
+            System.out.println("Số dư còn lại: " + balance + " đồng");
+
+        } catch (InputMismatchException e) {
+            System.out.println("Lỗi: Vui lòng nhập một số hợp lệ!");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Lỗi: " + e.getMessage());
+        } finally {
+            sc.close();
         }
-
-        System.out.println("\n===== KẾT QUẢ =====");
-        System.out.println("Số chuỗi hợp lệ: " + validCount);
-        System.out.println("Số chuỗi không hợp lệ: " + invalidCount);
-        System.out.println("Danh sách số nguyên hợp lệ: " + validNumbers);
-
-        sc.close();
     }
 }
