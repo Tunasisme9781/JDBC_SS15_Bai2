@@ -1,47 +1,40 @@
-import java.util.InputMismatchException;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
-
-    public static boolean isPrime(int n) {
-        if (n < 2) {
-            return false;
-        }
-
-        for (int i = 2; i <= Math.sqrt(n); i++) {
-            if (n % i == 0) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     public static void main(String[] args) {
+
         Scanner sc = new Scanner(System.in);
+        ArrayList<Integer> validNumbers = new ArrayList<>();
 
-        try {
-            System.out.print("Nhập một số nguyên: ");
-            int number = sc.nextInt();
+        int validCount = 0;
+        int invalidCount = 0;
 
-            if (number <= 0) {
-                throw new IllegalArgumentException("Số phải lớn hơn 0.");
+        System.out.println("Nhập các chuỗi (gõ exit để kết thúc):");
+
+        while (true) {
+            System.out.print("Nhập chuỗi: ");
+            String input = sc.nextLine();
+
+            if (input.equalsIgnoreCase("exit")) {
+                break;
             }
 
-            if (isPrime(number)) {
-                System.out.println(number + " là số nguyên tố.");
-            } else {
-                System.out.println(number + " không phải là số nguyên tố.");
+            try {
+                int number = Integer.parseInt(input);
+                validNumbers.add(number);
+                validCount++;
+            } catch (NumberFormatException e) {
+                invalidCount++;
+                System.out.println("Chuỗi \"" + input + "\" không phải số nguyên hợp lệ.");
             }
-
-        } catch (InputMismatchException e) {
-            System.out.println("Lỗi: Bạn phải nhập một số nguyên.");
-
-        } catch (IllegalArgumentException e) {
-            System.out.println("Lỗi: " + e.getMessage());
-
-        } finally {
-            sc.close();
         }
+
+        System.out.println("\n===== KẾT QUẢ =====");
+        System.out.println("Số chuỗi hợp lệ: " + validCount);
+        System.out.println("Số chuỗi không hợp lệ: " + invalidCount);
+        System.out.println("Danh sách số nguyên hợp lệ: " + validNumbers);
+
+        sc.close();
     }
 }
