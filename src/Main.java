@@ -1,11 +1,9 @@
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
     private static final Scanner sc = new Scanner(System.in);
-    private static final MovieManager<Movie> manager = new MovieManager<>();
+    private static final SubjectManager<Subject> manager = new SubjectManager<>();
 
     public static void main(String[] args) {
         int choice;
@@ -15,172 +13,110 @@ public class Main {
             System.out.println();
 
             switch (choice) {
-                case 1 -> addMovie();
-                case 2 -> updateMovie();
-                case 3 -> deleteMovie();
-                case 4 -> displayMovies();
-                case 5 -> searchByTitle();
-                case 6 -> filterByRating();
-                case 7 -> System.out.println("Thoát chương trình.");
+                case 1 -> manager.displaySubjects();
+                case 2 -> addSubject();
+                case 3 -> removeSubject();
+                case 4 -> searchByName();
+                case 5 -> filterByCredits();
+                case 6 -> System.out.println("Thoát chương trình.");
                 default -> {
-                    if (choice != 7) {
-                        System.out.println("Lựa chọn không hợp lệ. Vui lòng chọn từ 1 đến 7.");
+                    if (choice != 6) {
+                        System.out.println("Lựa chọn không hợp lệ. Vui lòng chọn từ 1 đến 6.");
                     }
                 }
             }
             System.out.println();
-        } while (choice != 7);
+        } while (choice != 6);
 
         sc.close();
     }
 
     private static void printMenu() {
-        System.out.println("===== QUẢN LÝ PHIM =====");
-        System.out.println("1. Thêm phim mới");
-        System.out.println("2. Sửa phim");
-        System.out.println("3. Xóa phim");
-        System.out.println("4. Hiển thị phim");
-        System.out.println("5. Tìm kiếm phim theo tên");
-        System.out.println("6. Lọc phim theo rating (> 8.0)");
-        System.out.println("7. Thoát");
+        System.out.println("===== QUẢN LÝ MÔN HỌC =====");
+        System.out.println("1. Hiển thị danh sách môn học");
+        System.out.println("2. Thêm môn học");
+        System.out.println("3. Xóa môn học");
+        System.out.println("4. Tìm kiếm môn học theo tên");
+        System.out.println("5. Lọc môn học theo tín chỉ (> 3)");
+        System.out.println("6. Thoát");
     }
 
-    private static void addMovie() {
-        System.out.println("--- THÊM PHIM MỚI ---");
-        try {
-            int id = readInt("Nhập id: ");
-            if (manager.findById(id) != null) {
-                System.out.println("Id đã tồn tại!");
-                return;
-            }
+    private static void addSubject() {
+        System.out.println("--- THÊM MÔN HỌC ---");
 
-            System.out.print("Nhập tên phim: ");
-            String title = sc.nextLine();
+        System.out.print("Nhập mã môn học: ");
+        String code = sc.nextLine();
 
-            System.out.print("Nhập đạo diễn: ");
-            String director = sc.nextLine();
-
-            LocalDate releaseDate = readDate("Nhập ngày phát hành (yyyy-MM-dd): ");
-            double rating = readDouble("Nhập rating: ");
-
-            Movie movie = new Movie(id, title, director, releaseDate, rating);
-            manager.add(movie);
-            System.out.println("Thêm phim thành công!");
-
-        } catch (NumberFormatException e) {
-            System.out.println("Lỗi: Dữ liệu số không hợp lệ!");
-        } catch (DateTimeParseException e) {
-            System.out.println("Lỗi: Ngày phát hành không đúng định dạng yyyy-MM-dd!");
-        }
-    }
-
-    private static void updateMovie() {
-        System.out.println("--- SỬA PHIM ---");
-        try {
-            int id = readInt("Nhập id phim cần sửa: ");
-            Movie movie = manager.findById(id);
-            if (movie == null) {
-                System.out.println("Không tìm thấy phim với id = " + id);
-                return;
-            }
-
-            System.out.print("Nhập tên phim mới: ");
-            movie.setTitle(sc.nextLine());
-
-            System.out.print("Nhập đạo diễn mới: ");
-            movie.setDirector(sc.nextLine());
-
-            LocalDate releaseDate = readDate("Nhập ngày phát hành mới (yyyy-MM-dd): ");
-            movie.setReleaseDate(releaseDate);
-
-            double rating = readDouble("Nhập rating mới: ");
-            movie.setRating(rating);
-
-            System.out.println("Cập nhật phim thành công!");
-
-        } catch (NumberFormatException e) {
-            System.out.println("Lỗi: Dữ liệu số không hợp lệ!");
-        } catch (DateTimeParseException e) {
-            System.out.println("Lỗi: Ngày phát hành không đúng định dạng yyyy-MM-dd!");
-        }
-    }
-
-    private static void deleteMovie() {
-        System.out.println("--- XÓA PHIM ---");
-        try {
-            int id = readInt("Nhập id phim cần xóa: ");
-            if (manager.removeById(id)) {
-                System.out.println("Xóa phim thành công!");
-            } else {
-                System.out.println("Không tìm thấy phim với id = " + id);
-            }
-        } catch (NumberFormatException e) {
-            System.out.println("Lỗi: Id phải là số nguyên!");
-        }
-    }
-
-    private static void displayMovies() {
-        System.out.println("--- DANH SÁCH PHIM ---");
-        if (manager.isEmpty()) {
-            System.out.println("Danh sách phim trống.");
+        if (manager.findByCode(code) != null) {
+            System.out.println("Mã môn học đã tồn tại!");
             return;
         }
 
-        printTableHeader();
-        for (Movie movie : manager.getAll()) {
-            System.out.println(movie);
-        }
+        System.out.print("Nhập tên môn học: ");
+        String name = sc.nextLine();
+
+        int credits = readValidCredits();
+
+        System.out.print("Nhập ngày bắt đầu (dd/MM/yyyy): ");
+        String startDate = sc.nextLine();
+
+        Subject subject = new Subject(code, name, credits, startDate);
+        manager.addSubject(subject);
+        System.out.println("Thêm môn học thành công!");
     }
 
-    private static void searchByTitle() {
-        System.out.println("--- TÌM KIẾM PHIM THEO TÊN ---");
-        System.out.print("Nhập tên phim: ");
-        String title = sc.nextLine();
-
-        Movie movie = manager.findByTitle(title);
-        if (movie == null) {
-            System.out.println("Không tìm thấy phim");
-        } else {
-            printTableHeader();
-            System.out.println(movie);
-        }
-    }
-
-    private static void filterByRating() {
-        System.out.println("--- LỌC PHIM THEO RATING (> 8.0) ---");
-        ArrayList<Movie> filtered = manager.filterByRating(8.0);
-
-        if (filtered.isEmpty()) {
-            System.out.println("Không có phim nào có rating > 8.0");
-        } else {
-            printTableHeader();
-            for (Movie movie : filtered) {
-                System.out.println(movie);
+    private static int readValidCredits() {
+        while (true) {
+            try {
+                int credits = readInt("Nhập số tín chỉ: ");
+                InvalidCreditsException.validateCredits(credits);
+                return credits;
+            } catch (NumberFormatException e) {
+                System.out.println("Lỗi: Số tín chỉ phải là số nguyên! Vui lòng nhập lại.");
+            } catch (InvalidCreditsException e) {
+                System.out.println("Lỗi: " + e.getMessage() + " Vui lòng nhập lại.");
             }
         }
     }
 
-    private static void printTableHeader() {
-        System.out.println(String.format("| %-4s | %-20s | %-15s | %-12s | %-5s |",
-                "ID", "Tên phim", "Đạo diễn", "Ngày PH", "Rating"));
-        System.out.println("|------|----------------------|-----------------|--------------|-------|");
+    private static void removeSubject() {
+        System.out.println("--- XÓA MÔN HỌC ---");
+        System.out.print("Nhập mã môn học cần xóa: ");
+        String code = sc.nextLine();
+
+        if (manager.removeSubject(code)) {
+            System.out.println("Xóa môn học thành công!");
+        } else {
+            System.out.println("Không tìm thấy môn học với mã: " + code);
+        }
+    }
+
+    private static void searchByName() {
+        System.out.println("--- TÌM KIẾM MÔN HỌC THEO TÊN ---");
+        System.out.print("Nhập tên môn học: ");
+        String name = sc.nextLine();
+
+        ArrayList<Subject> results = manager.searchByName(name);
+        if (results.isEmpty()) {
+            System.out.println("Không có môn học phù hợp");
+        } else {
+            System.out.println(String.format("| %-8s | %-25s | %-8s | %-12s |",
+                    "Mã MH", "Tên môn học", "Tín chỉ", "Ngày bắt đầu"));
+            System.out.println("|----------|---------------------------|----------|--------------|");
+            for (Subject subject : results) {
+                System.out.println(subject);
+            }
+        }
+    }
+
+    private static void filterByCredits() {
+        System.out.println("--- LỌC MÔN HỌC THEO TÍN CHỈ (> 3) ---");
+        manager.filterByCredits(3);
     }
 
     private static int readInt(String prompt) {
         System.out.print(prompt);
         String input = sc.nextLine();
         return Integer.parseInt(input.trim());
-    }
-
-    private static double readDouble(String prompt) {
-        System.out.print(prompt);
-        String input = sc.nextLine();
-        return Double.parseDouble(input.trim());
-    }
-
-    private static LocalDate readDate(String prompt) {
-        System.out.print(prompt);
-        String input = sc.nextLine();
-        return LocalDate.parse(input.trim());
     }
 }
