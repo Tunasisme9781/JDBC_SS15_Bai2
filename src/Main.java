@@ -1,4 +1,4 @@
-import java.util.InputMismatchException;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
@@ -6,33 +6,37 @@ public class Main {
 
         Scanner sc = new Scanner(System.in);
 
-        double balance = 1000000;
-        double minBalance = 50000;
+        ArrayList<String> validPhones = new ArrayList<>();
+        ArrayList<String> invalidPhones = new ArrayList<>();
 
-        try {
-            System.out.print("Nhập số tiền cần rút: ");
-            double withdraw = sc.nextDouble();
+        System.out.print("Nhập các số điện thoại (cách nhau bằng dấu phẩy): ");
+        String input = sc.nextLine();
 
-            if (withdraw > balance) {
-                throw new IllegalArgumentException("Số tiền rút vượt quá số dư!");
+        String[] phones = input.split(",");
+
+        for (String phone : phones) {
+
+            phone = phone.trim();
+
+            try {
+                InvalidPhoneNumberLengthException.validatePhone(phone);
+                validPhones.add(phone);
+
+            } catch (InvalidPhoneNumberLengthException e) {
+                invalidPhones.add(phone + " -> " + e.getMessage());
             }
-
-            if (balance - withdraw < minBalance) {
-                throw new IllegalArgumentException("Tài khoản phải duy trì số dư tối thiểu 50.000 đồng!");
-            }
-
-            balance -= withdraw;
-
-            System.out.println("Rút tiền thành công!");
-            System.out.println("Số tiền đã rút: " + withdraw + " đồng");
-            System.out.println("Số dư còn lại: " + balance + " đồng");
-
-        } catch (InputMismatchException e) {
-            System.out.println("Lỗi: Vui lòng nhập một số hợp lệ!");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Lỗi: " + e.getMessage());
-        } finally {
-            sc.close();
         }
+
+        System.out.println("\n===== DANH SÁCH HỢP LỆ =====");
+        for (String phone : validPhones) {
+            System.out.println(phone);
+        }
+
+        System.out.println("\n===== DANH SÁCH KHÔNG HỢP LỆ =====");
+        for (String phone : invalidPhones) {
+            System.out.println(phone);
+        }
+
+        sc.close();
     }
 }
